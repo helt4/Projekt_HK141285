@@ -1,0 +1,15 @@
+/workspaces/Projekt_HK141285/src/main/java/com/example/techcorp/domain/Project.java
+/workspaces/Projekt_HK141285/src/main/java/com/example/techcorp/domain/Company.java
+/workspaces/Projekt_HK141285/src/main/java/com/example/techcorp/domain/AIAssistant.java
+/workspaces/Projekt_HK141285/src/main/java/com/example/techcorp/engine/GameEngine.java
+/workspaces/Projekt_HK141285/src/main/java/com/example/techcorp/events/MarketSlowdownEvent.java
+/workspaces/Projekt_HK141285/src/main/java/com/example/techcorp/ui/ConsoleUI.java
+/workspaces/Projekt_HK141285/src/main/java/com/example/techcorp/events/InvestorFundingEvent.java
+/workspaces/Projekt_HK141285/src/main/java/com/example/techcorp/Main.java
+/workspaces/Projekt_HK141285/src/main/java/com/example/techcorp/domain/Employee.java
+/workspaces/Projekt_HK141285/src/main/java/com/example/techcorp/domain/Intern.java
+/workspaces/Projekt_HK141285/src/main/java/com/example/techcorp/domain/ProjectStatus.java
+/workspaces/Projekt_HK141285/src/main/java/com/example/techcorp/domain/ProjectManager.java
+/workspaces/Projekt_HK141285/src/main/java/com/example/techcorp/domain/Workable.java
+/workspaces/Projekt_HK141285/src/main/java/com/example/techcorp/events/GameEvent.java
+/workspaces/Projekt_HK141285/src/main/java/com/example/techcorp/domain/Developer.java
