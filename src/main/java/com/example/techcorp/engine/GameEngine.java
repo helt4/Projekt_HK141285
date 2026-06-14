@@ -22,12 +22,12 @@ public class GameEngine {
     private boolean handleChoice(int c) { 
         switch(c){ 
             case 1: ui.showCompanyStatus(company); return false; 
-            case 2: startProjects(); return false; // POPRAWKA: Start projektu juz nie zuzywa tury!
-            case 3: return workOnProjects(); // TYLKO klikniecie "Pracuj" przesuwa czas
+            case 2: startProjects(); return false; 
+            case 3: return workOnProjects(); 
             case 4: hireMenu(); return false; 
             case 5: projectMarket(); return false; 
             case 6: fireMenu(); return false;
-            case 7: running = false; return false;
+            case 7: running = false; return false; 
             default: ui.showMessage("Nieznana opcja."); return false;
         } 
     }
@@ -120,8 +120,17 @@ public class GameEngine {
         double costs = company.getEmployees().stream().mapToDouble(Workable::getCost).sum(); 
         company.reduceCash(costs); ui.showMessage("Koszty zespolu (Pensje): "+costs); 
         
-        if(random.nextDouble()<0.15) new MarketSlowdownEvent().apply(company); 
+        // --- SEKCJA ZDARZEŃ LOSOWYCH ---
+        double roll = random.nextDouble(); // Losujemy liczbe od 0.0 do 1.0
         
+        if (roll < 0.15) {
+            // Szansa 15% (od 0.0 do 0.149...)
+            new MarketSlowdownEvent().apply(company); 
+        } else if (roll > 0.90) {
+            // Szansa 10% (od 0.901... do 1.0)
+            new InvestorFundingEvent().apply(company);
+        }
+        // -------------------------------
         if(company.getCash()<-30000){
             ui.showMessage("\n*** BANKRUCTWO! KOMORNIK ZAJAL SERWERY! ***"); 
             ui.showMessage("Czy chcesz zaczac zabawe od nowa? (1 - Tak, 0 - Nie)");
