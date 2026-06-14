@@ -5,10 +5,8 @@ public class GameEngine {
     private Company company; private ConsoleUI ui; 
     private boolean running = true; private int turn = 1; 
     private Random random = new Random();
-    private boolean restartRequested = false;
 
     public GameEngine(Company c, ConsoleUI u) { this.company = c; this.ui = u; }
-    public boolean isRestartRequested() { return restartRequested; }
 
     public void start() { 
         while(running) { 
@@ -27,7 +25,8 @@ public class GameEngine {
             case 4: hireMenu(); return false; 
             case 5: projectMarket(); return false; 
             case 6: fireMenu(); return false;
-            case 7: running = false; return false; 
+            case 7: SaveManager.saveGame(company); return false; 
+            case 8: running = false; return false; 
             default: ui.showMessage("Nieznana opcja."); return false;
         } 
     }
@@ -39,104 +38,78 @@ public class GameEngine {
             case 3->new Developer("Senior Dev",13,12000); case 4->new ProjectManager("Manager",3,10000); 
             case 5->new Intern("Stażysta",2,2000); case 6->new AIAssistant("AI-Bot",15000); default->null; 
         }; 
-        if(w!=null && company.getCash()>=w.getCost()){ 
-            company.hire(w); 
-            company.getProjects().forEach(p->{if(!p.isFinished()) p.addWorker(w);}); 
-            ui.showMessage("Zatrudniono: " + w.getName()); 
-        } else if(w!=null) ui.showMessage("Brak srodkow!"); 
+        if(w!=null && company.getCash()>=w.getCost()){ company.hire(w); company.getProjects().forEach(p->{if(!p.isFinished()) p.addWorker(w);}); ui.showMessage("Zatrudniono: " + w.getName()); } else if(w!=null) ui.showMessage("Brak srodkow!"); 
     }
-
+    
     private void fireMenu() {
-        if (company.getEmployees().size() <= 1) {
-            ui.showMessage("Jesteś tylko Ty (CEO). Nie możesz zwolnić samego siebie!"); return;
-        }
+        if (company.getEmployees().size() <= 1) { ui.showMessage("Nie możesz zwolnić samego siebie!"); return; }
         ui.showMessage("--- KOGO CHCESZ ZWOLNIC? ---");
-        for (int i = 1; i < company.getEmployees().size(); i++) {
-            Workable w = company.getEmployees().get(i);
-            ui.showMessage(i + ". " + w.getName() + " (Oszczędzasz: " + w.getCost() + ")");
-        }
-        ui.showMessage("Podaj numer pracownika (0 aby anulowac): ");
-        int choice = ui.readMenuChoice();
-        if (choice > 0 && choice < company.getEmployees().size()) {
-            Workable fired = company.getEmployees().remove(choice);
-            company.getProjects().forEach(p -> p.removeWorker(fired));
-            ui.showMessage("Zwolniono: " + fired.getName() + ". Ulga dla budżetu: " + fired.getCost());
-        } else if (choice != 0) {
-            ui.showMessage("Nieprawidłowy numer.");
-        }
+        for (int i = 1; i < company.getEmployees().size(); i++) ui.showMessage(i + ". " + company.getEmployees().get(i).getName());
+        ui.showMessage("Wybierz (0 = anuluj): "); int c = ui.readMenuChoice();
+        if (c > 0 && c < company.getEmployees().size()) { Workable fired = company.getEmployees().remove(c); company.getProjects().forEach(p -> p.removeWorker(fired)); ui.showMessage("Zwolniono: " + fired.getName()); }
     }
-
+    
     private void projectMarket() { 
         ui.showProjectMarketMenu(); int c = ui.readMenuChoice(); 
         Project p = switch(c){ 
-            case 1->new Project("Maly Web",30,0,50000); case 2->new Project("App Mobilna",70,1,120000); 
-            case 3->new Project("System ERP",160,2,350000); default->null; 
+            case 1->new Project("Maly Web",30,0,50000); 
+            case 2->new Project("App Mobilna",70,1,120000); 
+            case 3->new Project("Sklep E-commerce",100,1,200000); 
+            case 4->new Project("System ERP",160,2,350000); 
+            case 5->new Project("AI dla Sektora Finansowego",300,3,1000000); 
+            default->null; 
         }; 
-        if(p!=null){ 
-            company.getEmployees().forEach(p::addWorker); company.addProject(p); 
-            ui.showMessage("Zlecenie przyjete!"); 
-        } 
+        if(p!=null){ company.getEmployees().forEach(p::addWorker); company.addProject(p); ui.showMessage("Zlecenie przyjete: " + p.getName()); } 
     }
-
+    
     private void startProjects() { 
         int started = 0;
-        for (Project p : company.getProjects()) {
-            if (p.getStatus() == ProjectStatus.PLANNED) {
-                if (p.canStart()) { p.start(); ui.showMessage(">>> Wystartowano projekt: "+p.getName()); started++; }
-                else ui.showMessage(">>> Blad: "+p.getName()+" wymaga "+p.getRequiredPMs()+" PM-ów!");
-            }
-        }
-        if (started == 0) ui.showMessage("Brak gotowych projektow do wystartowania.");
+        for (Project p : company.getProjects()) { if (p.getStatus() == ProjectStatus.PLANNED) { if (p.canStart()) { p.start(); ui.showMessage("Start: "+p.getName()); started++; } else ui.showMessage("Blad: "+p.getName()+" wymaga "+p.getRequiredPMs()+" PM!"); } }
+        if (started == 0) ui.showMessage("Brak projektow do wystartowania.");
     }
-
+    
     private boolean workOnProjects() { 
         boolean anyActive = false;
-        for (Project p : company.getProjects()) {
-            if (p.getStatus() == ProjectStatus.IN_PROGRESS) { p.workOneTurn(); anyActive = true; }
-        }
-        if (anyActive) {
-            ui.showMessage("Zespol przepracowal 1 miesiac."); return true; 
-        } else {
-            ui.showMessage(">>> BLAD: Nie masz zadnych projektow W TOKU!");
-            ui.showMessage(">>> Nie pobrano oplat. Wez nowe zlecenie (Opcja 5) i wystartuj je (Opcja 2).");
-            return false; 
-        }
+        for (Project p : company.getProjects()) if (p.getStatus() == ProjectStatus.IN_PROGRESS) { p.workOneTurn(); anyActive = true; }
+        if (anyActive) { ui.showMessage("Zespol pracowal 1 miesiac."); return true; } 
+        else { ui.showMessage(">>> BLAD: Brak projektow W TOKU! Tura nie mija."); return false; }
     }
-
+    
     private void advanceTurn() { 
-        for(Project p:company.getProjects()){ 
-            if(p.isFinished() && !p.isRewardClaimed()){ 
-                ui.showMessage("\n$$$ WYPLATA ZA " + p.getName().toUpperCase() + ": " + p.getReward() + " $$$"); 
-                company.addCash(p.getReward()); p.claimReward(); 
-            } 
-        } 
-        
-        boolean allFinished = company.getProjects().stream().allMatch(Project::isFinished);
-        if (allFinished && company.getProjects().size() > 0) {
-            ui.showMessage("\n!!! UWAGA !!! Twoj zespol nie ma co robic i bedzie generowal same koszty!");
-            ui.showMessage("!!! Natychmiast wez nowe zlecenie na Gieldzie (Opcja 5) !!!\n");
-        }
-
+        for(Project p:company.getProjects()){ if(p.isFinished() && !p.isRewardClaimed()){ ui.showMessage("\n$$$ WYPLATA ZA " + p.getName() + ": " + p.getReward() + " $$$"); company.addCash(p.getReward()); p.claimReward(); } } 
         double costs = company.getEmployees().stream().mapToDouble(Workable::getCost).sum(); 
-        company.reduceCash(costs); ui.showMessage("Koszty zespolu (Pensje): "+costs); 
+        company.reduceCash(costs); ui.showMessage("Koszty zespolu: "+costs); 
         
         // --- SEKCJA ZDARZEŃ LOSOWYCH ---
-        double roll = random.nextDouble(); // Losujemy liczbe od 0.0 do 1.0
+        double roll = random.nextDouble(); 
         
         if (roll < 0.15) {
-            // Szansa 15% (od 0.0 do 0.149...)
+            // Szansa 15% (liczby od 0.0 do 0.149...)
             new MarketSlowdownEvent().apply(company); 
+        } else if (roll > 0.99) {
+            // Szansa 1% (liczby od 0.99 do 1.0) - Złoty Inwestor!
+            new AngelInvestorEvent().apply(company);
         } else if (roll > 0.90) {
-            // Szansa 10% (od 0.901... do 1.0)
+            // Szansa 9% (liczby od 0.90 do 0.989...) - Zwykły inwestor
             new InvestorFundingEvent().apply(company);
         }
         // -------------------------------
-        if(company.getCash()<-30000){
-            ui.showMessage("\n*** BANKRUCTWO! KOMORNIK ZAJAL SERWERY! ***"); 
-            ui.showMessage("Czy chcesz zaczac zabawe od nowa? (1 - Tak, 0 - Nie)");
-            int restart = ui.readMenuChoice();
-            if (restart == 1) restartRequested = true;
+        
+        // --- WARUNKI KONCA GRY ---
+        if (company.getCash() >= 1000000) {
+            ui.showMessage("\n***************************************************");
+            ui.showMessage("               Z W Y C I E S T W O !               ");
+            ui.showMessage("   GRATULACJE! OSIAGNALES STATUS MILIONERA!        ");
+            ui.showMessage("   Zbudowales potezne imperium IT w " + turn + " miesiecy!");
+            ui.showMessage("***************************************************\n");
+            ui.showMessage("Koniec gry. Wracasz do Menu Glownego.");
             running = false;
-        } else turn++; 
+        } else if (company.getCash() < -30000) {
+            ui.showMessage("\n*** BANKRUCTWO! KOMORNIK ZAJAL SERWERY! ***"); 
+            ui.showMessage("Koniec gry. Przetrwales " + turn + " miesiecy. Wracasz do Menu Glownego.");
+            running = false; 
+        } else {
+            turn++; 
+        }
     }
 }

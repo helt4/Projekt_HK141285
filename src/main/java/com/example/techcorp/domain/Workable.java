@@ -1,2 +1,2 @@
 package com.example.techcorp.domain;
-public interface Workable { int work(); double getCost(); String getName(); }
+public interface Workable extends java.io.Serializable { int work(); double getCost(); String getName(); }

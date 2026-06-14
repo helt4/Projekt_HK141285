@@ -12,4 +12,6 @@ com/example/techcorp/events/InvestorFundingEvent.class
 com/example/techcorp/domain/Developer.class
 com/example/techcorp/domain/Workable.class
 com/example/techcorp/domain/Intern.class
+com/example/techcorp/events/AngelInvestorEvent.class
 com/example/techcorp/Main.class
+com/example/techcorp/engine/SaveManager.class

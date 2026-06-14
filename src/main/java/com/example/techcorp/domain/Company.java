@@ -1,6 +1,6 @@
 package com.example.techcorp.domain;
 import java.util.ArrayList; import java.util.List;
-public class Company {
+public class Company implements java.io.Serializable {
     private String name; private double cash;
     private List<Workable> employees = new ArrayList<>();
     private List<Project> projects = new ArrayList<>();
